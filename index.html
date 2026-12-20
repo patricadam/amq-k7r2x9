@@ -140,7 +140,9 @@ async function handle(text) {
   const q = queryFrom(text);
   if (/^https?:/.test(text)) { $('spot').href = text; $('spot').hidden = false; }
   try {
-    const known = (await TABLE)[key(q)];
+    const tr = text.match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?track\/([A-Za-z0-9]+)/);
+    const known = (await TABLE)[tr ? 'sp:' + tr[1] : key(q)];
+    if (!known && tr) throw new Error('Karte nicht in der Songtabelle');
     if (known) { song = { previewUrl: known.p, trackName: known.t, artistName: known.a }; au.src = song.previewUrl; play(); return; }
     const res = (await search(q)).filter(x => x.previewUrl);
     const nq = norm(q);
