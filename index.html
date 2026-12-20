@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Addams Music Quiz</title>
+<meta name="theme-color" content="#f5b82e">
+<meta name="robots" content="noindex,nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5b82e;--ink:#2b1d0e;--paper:#fffaf0;--btnfg:#ffd36b}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.5 Sora,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px}
+form{width:100%;max-width:360px;display:flex;flex-direction:column;gap:14px;text-align:center}
+h1{margin:0 0 8px;font-size:28px;line-height:1.05;font-weight:800}
+input[type=password]{font:16px Sora,system-ui,sans-serif;min-height:52px;padding:0 18px;border-radius:999px;border:2px solid #2b1d0e55;background:var(--paper);color:var(--ink)}
+label{display:flex;gap:10px;align-items:center;justify-content:center;font-size:15px;min-height:44px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--ink)}
+button{font:700 17px Sora,system-ui,sans-serif;min-height:52px;border-radius:999px;border:0;background:var(--ink);color:var(--btnfg);cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#msg{min-height:1.5em;margin:0;font-weight:600;color:#8f1d0c}
+</style>
+</head>
+<body>
+<form id="f">
+  <h1>Addams Music Quiz</h1>
+  <input type="password" id="pw" autocomplete="current-password" placeholder="Passwort" aria-label="Passwort" required>
+  <label><input type="checkbox" id="keep" checked> Auf diesem Gerät merken</label>
+  <button id="go">Öffnen</button>
+  <p id="msg" role="status"></p>
+</form>
+<script>
+{
+const KEY = 'amq-key', $ = id => document.getElementById(id);
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b)));
+let box = null;
+const getBox = async () => box || (box = await (await fetch('app.enc', { cache: 'no-cache' })).json());
+
+async function open(key) {
+  const e = await getBox();
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(e.iv) }, key, unb64(e.data));
+  const html = new TextDecoder().decode(plain);
+  document.open(); document.write(html); document.close();
+}
+
+async function fromPassword(pw) {
+  const e = await getBox();
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: unb64(e.salt), iterations: e.iter, hash: 'SHA-256' },
+    base, { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
+}
+
+$('f').onsubmit = async ev => {
+  ev.preventDefault();
+  $('msg').textContent = 'Öffne …';
+  try {
+    const key = await fromPassword($('pw').value);
+    if ($('keep').checked) {
+      try { localStorage.setItem(KEY, JSON.stringify({ salt: (await getBox()).salt, k: b64(await crypto.subtle.exportKey('raw', key)) })); } catch (e) {}
+    }
+    await open(key);
+  } catch (e) {
+    $('msg').textContent = 'Passwort falsch.';
+  }
+};
+
+// Gemerkter Schlüssel: direkt öffnen (gilt nur, solange das Passwort nicht geändert wurde)
+(async () => {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (!s) return;
+    if (s.salt !== (await getBox()).salt) { localStorage.removeItem(KEY); return; }
+    const key = await crypto.subtle.importKey('raw', unb64(s.k), 'AES-GCM', false, ['decrypt']);
+    await open(key);
+  } catch (e) { try { localStorage.removeItem(KEY); } catch (_) {} }
+})();
+}
+</script>
+</body>
+</html>
