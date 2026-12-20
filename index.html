@@ -5,76 +5,225 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Addams Music Quiz</title>
 <meta name="theme-color" content="#f5b82e">
-<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.gstatic.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f5b82e;--ink:#2b1d0e;--paper:#fffaf0;--btnfg:#ffd36b}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.5 Sora,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px}
-form{width:100%;max-width:360px;display:flex;flex-direction:column;gap:14px;text-align:center}
-h1{margin:0 0 8px;font-size:28px;line-height:1.05;font-weight:800}
-input[type=password]{font:16px Sora,system-ui,sans-serif;min-height:52px;padding:0 18px;border-radius:999px;border:2px solid #2b1d0e55;background:var(--paper);color:var(--ink)}
-label{display:flex;gap:10px;align-items:center;justify-content:center;font-size:15px;min-height:44px}
-input[type=checkbox]{width:20px;height:20px;accent-color:var(--ink)}
-button{font:700 17px Sora,system-ui,sans-serif;min-height:52px;border-radius:999px;border:0;background:var(--ink);color:var(--btnfg);cursor:pointer}
-:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-#msg{min-height:1.5em;margin:0;font-weight:600;color:#8f1d0c}
+:root{--bg:#f5b82e;--ink:#2b1d0e;--paper:#fffaf0;--red:#e0532b;--btnfg:#ffd36b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Sora,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+header{width:100%;padding:18px 16px 6px;text-align:center}
+h1{margin:0;font-size:28px;line-height:1.05;font-weight:800}
+main{flex:1;width:100%;max-width:460px;padding:12px 16px 24px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.view{display:none;width:100%;flex-direction:column;align-items:center;gap:18px;text-align:center}
+.view.on{display:flex}
+p{margin:0}
+button,.btn{font:700 17px Sora,system-ui,sans-serif;min-height:52px;padding:0 26px;border-radius:999px;border:0;background:var(--ink);color:var(--btnfg);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button.ghost,.btn.ghost{background:transparent;color:var(--ink);border:2px solid #2b1d0e66}
+button:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.cam{position:relative;width:100%;aspect-ratio:1;border-radius:28px;overflow:hidden;background:var(--ink)}
+.cam video{width:100%;height:100%;object-fit:cover}
+button.wide{width:100%}
+.cam i{position:absolute;inset:18%;border:4px solid var(--bg);border-radius:20px;box-shadow:0 0 0 999px #2b1d0e88}
+.disc{width:min(72vw,300px);aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,#111 0 2px,#1c1c1c 2px 5px);position:relative;box-shadow:0 18px 40px #2b1d0e55}
+.disc::after{content:"";position:absolute;inset:34%;border-radius:50%;background:radial-gradient(circle,var(--ink) 0 9%,var(--red) 10% 100%);border:6px solid var(--paper)}
+.disc.spin{animation:spin 2.4s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){.disc.spin{animation:none}}
+.bar{width:100%;height:8px;border-radius:9px;background:#2b1d0e26;overflow:hidden}
+.bar b{display:block;height:100%;width:0;background:var(--ink)}
+.reveal{width:100%;padding:18px;border-radius:22px;background:var(--paper);color:var(--ink);box-shadow:0 6px 20px #2b1d0e22}
+.reveal strong{display:block;font-size:22px;line-height:1.15}
+.player{position:relative;padding:0;background:none;border-radius:50%;width:min(72vw,300px);min-height:0;aspect-ratio:1}
+.player .disc{position:absolute;inset:0;width:100%;display:block}
+.player span{position:relative;z-index:1;width:64px;height:64px;border-radius:50%;background:var(--paper);color:var(--ink);font-size:26px;display:grid;place-items:center;box-shadow:0 6px 18px #0008}
+.track{width:100%;display:flex;align-items:center;gap:12px}
+.track .bar{flex:1}
+button.icon{min-height:44px;width:44px;padding:0;font-size:22px;background:transparent;color:var(--ink);border:2px solid #2b1d0e55}
+button.main{width:100%;min-height:60px;font-size:19px}
+.links{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:center}
+.link{font:600 15px Sora,system-ui,sans-serif;min-height:44px;padding:0 4px;background:none;color:var(--ink);opacity:.8;text-decoration:underline;text-underline-offset:4px;display:inline-flex;align-items:center;border-radius:6px}
+.link[hidden]{display:none}
+.err{color:#8f1d0c;font-weight:600}
+small{opacity:.7;font-size:13px}
 </style>
 </head>
 <body>
-<form id="f">
-  <h1>Addams Music Quiz</h1>
-  <input type="password" id="pw" autocomplete="current-password" placeholder="Passwort" aria-label="Passwort" required>
-  <label><input type="checkbox" id="keep" checked> Auf diesem Gerät merken</label>
-  <button id="go">Öffnen</button>
-  <p id="msg" role="status"></p>
-</form>
+<header><h1>Addams Music Quiz</h1></header>
+<main>
+  <section class="view on" id="v-start">
+    <div class="disc"></div>
+    <p>Karte scannen, zuhören, einsortieren. Titel und Interpret bleiben verborgen, bis ihr auflöst.</p>
+    <button id="go">Scanner starten</button>
+    <small>Spielt 30-Sekunden-Hörproben über die Apple-Musiksuche ab.</small>
+  </section>
+
+  <section class="view" id="v-scan">
+    <div class="cam"><video id="vid" playsinline muted></video><i></i></div>
+    <p id="scanmsg">QR-Code der Karte in den Rahmen halten</p>
+    <button class="ghost wide" id="cancel">Abbrechen</button>
+  </section>
+
+  <section class="view" id="v-play">
+    <button class="player" id="pp" aria-label="Abspielen"><i class="disc" id="disc"></i><span id="ppicon"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span></button>
+    <div class="track"><div class="bar"><b id="prog"></b></div><button class="icon" id="again" aria-label="Von vorn abspielen">↺</button></div>
+    <p id="status">Lade Song …</p>
+    <div class="reveal" id="sol" hidden></div>
+    <button class="main" id="main">Auflösen</button>
+    <div class="links">
+      <button class="link" id="skip">Überspringen</button>
+      <a class="link" id="spot" href="#" target="_blank" rel="noopener" hidden>In Spotify öffnen</a>
+    </div>
+  </section>
+</main>
+<audio id="au" preload="auto"></audio>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 {
-const KEY = 'amq-key', $ = id => document.getElementById(id);
-const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b)));
-let box = null;
-const getBox = async () => box || (box = await (await fetch('app.enc', { cache: 'no-cache' })).json());
+const $ = id => document.getElementById(id);
+const au = $('au'), vid = $('vid');
+const SILENT = 'data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAACAAABhgC7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7//////////////////////////////////////////////////////////////////8AAAAATGF2YzU4LjEzAAAAAAAAAAAAAAAAJAAAAAAAAAAAAYYoRBqpAAAAAAD/+xBEAA/wAABpAAAACAAADSAAAAEAAAGkAAAAIAAANIAAAARMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV';
+let stream = null, scanning = false, song = null, lastUrl = '';
 
-async function open(key) {
-  const e = await getBox();
-  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(e.iv) }, key, unb64(e.data));
-  const html = new TextDecoder().decode(plain);
-  document.open(); document.write(html); document.close();
-}
+const show = v => document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+// Schlüssel wie in build_songs_json.py: nur a-z0-9, Akzente entfernt
+const key = s => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '');
+const norm = s => s.toLowerCase().normalize('NFKD').replace(/^the /, '').replace(/[^a-z0-9]/g, '');
 
-async function fromPassword(pw) {
-  const e = await getBox();
-  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
-  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: unb64(e.salt), iterations: e.iter, hash: 'SHA-256' },
-    base, { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
-}
-
-$('f').onsubmit = async ev => {
-  ev.preventDefault();
-  $('msg').textContent = 'Öffne …';
-  try {
-    const key = await fromPassword($('pw').value);
-    if ($('keep').checked) {
-      try { localStorage.setItem(KEY, JSON.stringify({ salt: (await getBox()).salt, k: b64(await crypto.subtle.exportKey('raw', key)) })); } catch (e) {}
-    }
-    await open(key);
-  } catch (e) {
-    $('msg').textContent = 'Passwort falsch.';
-  }
+$('go').onclick = async () => {
+  // Audio im Klick freischalten (iOS spielt sonst nach dem Scan nichts ab)
+  try { au.src = SILENT; await au.play(); au.pause(); } catch (e) {}
+  startScan();
 };
 
-// Gemerkter Schlüssel: direkt öffnen (gilt nur, solange das Passwort nicht geändert wurde)
-(async () => {
+async function startScan() {
+  au.pause(); song = null; setRevealed(false);
+  $('spot').hidden = true;
+  show('scan');
+  $('scanmsg').textContent = 'QR-Code der Karte in den Rahmen halten';
+  $('scanmsg').classList.remove('err');
   try {
-    const s = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (!s) return;
-    if (s.salt !== (await getBox()).salt) { localStorage.removeItem(KEY); return; }
-    const key = await crypto.subtle.importKey('raw', unb64(s.k), 'AES-GCM', false, ['decrypt']);
-    await open(key);
-  } catch (e) { try { localStorage.removeItem(KEY); } catch (_) {} }
-})();
+    if (!stream) stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+    vid.srcObject = stream; await vid.play();
+    scanning = true; requestAnimationFrame(tick);
+  } catch (e) {
+    $('scanmsg').textContent = 'Kein Kamerazugriff. Bitte die Seite über https öffnen und die Kamera erlauben.';
+    $('scanmsg').classList.add('err');
+  }
+}
+
+const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+function tick() {
+  if (!scanning) return;
+  if (vid.readyState >= 2) {
+    const s = 480, w = vid.videoWidth, h = vid.videoHeight, m = Math.min(w, h);
+    cv.width = cv.height = s;
+    cx.drawImage(vid, (w - m) / 2, (h - m) / 2, m, m, 0, 0, s, s);
+    const code = jsQR(cx.getImageData(0, 0, s, s).data, s, s, { inversionAttempts: 'dontInvert' });
+    if (code && code.data) { scanning = false; handle(code.data); return; }
+  }
+  requestAnimationFrame(tick);
+}
+
+function queryFrom(text) {
+  const m = text.match(/open\.spotify\.com\/search\/([^?#]+)/);
+  return m ? decodeURIComponent(m[1]) : text;
+}
+
+async function handle(text) {
+  lastUrl = text;
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  show('play');
+  $('status').textContent = 'Lade Song …';
+  setPlaying(false);
+  $('prog').style.width = '0%';
+  const q = queryFrom(text);
+  if (/^https?:/.test(text)) { $('spot').href = text; $('spot').hidden = false; }
+  try {
+    const known = (await TABLE)[key(q)];
+    if (known) { song = { previewUrl: known.p, trackName: known.t, artistName: known.a }; au.src = song.previewUrl; play(); return; }
+    const res = (await search(q)).filter(x => x.previewUrl);
+    const nq = norm(q);
+    song = res.find(x => nq.includes(norm(x.trackName).slice(0, 8)) && nq.includes(norm(x.artistName).slice(0, 6))) || res[0];
+    if (!song) throw new Error('keine Treffer für „' + q + '“');
+    au.src = song.previewUrl;
+    play();
+  } catch (e) {
+    $('status').textContent = 'Song nicht gefunden (' + (e.message || e) + '). In Spotify öffnen oder nächste Karte.';
+  }
+}
+
+// Feste Songtabelle (songs.json): Hörproben vorab nachgeschlagen, keine Live-Suche nötig
+const TABLE = fetch('songs.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+
+// Apple-Musiksuche (nur für Songs, die nicht in der Tabelle stehen): erst normal, dann per JSONP (klappt auch, wenn der Browser fetch blockiert)
+const params = q => new URLSearchParams({ term: q, media: 'music', entity: 'song', limit: 15, country: 'DE' });
+async function search(q) {
+  let why = '';
+  try {
+    const r = await fetch('https://itunes.apple.com/search?' + params(q));
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return (await r.json()).results;
+  } catch (e) { why = e.message || String(e); }
+  try { return await jsonp(q); }
+  catch (e) { throw new Error(why + ' / ' + (e.message || e)); }
+}
+let jn = 0;
+function jsonp(q) {
+  return new Promise((ok, fail) => {
+    const cb = 'jz' + (++jn) + Date.now(), s = document.createElement('script');
+    const done = () => { clearTimeout(t); delete window[cb]; s.remove(); };
+    const t = setTimeout(() => { done(); fail(new Error('Zeitüberschreitung')); }, 8000);
+    window[cb] = d => { done(); ok(d.results || []); };
+    s.onerror = () => { done(); fail(new Error('JSONP blockiert')); };
+    const p = params(q); p.set('callback', cb);
+    s.src = 'https://itunes.apple.com/search?' + p;
+    document.head.append(s);
+  });
+}
+
+async function play() {
+  try { await au.play(); } catch (e) { $('status').textContent = 'Zum Starten auf die Platte tippen'; }
+}
+const PLAY = '<svg viewBox="0 0 24 24" width="28" height="28"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>', PAUSE = '<svg viewBox="0 0 24 24" width="28" height="28"><path d="M6 5h4v14H6zM14 5h4v14h-4z" fill="currentColor"/></svg>';
+function setPlaying(on) {
+  $('pp').classList.toggle('on', on);
+  $('ppicon').innerHTML = on ? PAUSE : PLAY;
+  $('pp').setAttribute('aria-label', on ? 'Pause' : 'Abspielen');
+  $('disc').classList.toggle('spin', on);
+}
+let revealed = false;
+function setRevealed(on) {
+  revealed = on;
+  $('sol').hidden = !on;
+  $('main').textContent = on ? 'Nächste Karte' : 'Auflösen';
+  $('skip').hidden = on;
+}
+$('pp').onclick = () => { if (song) au.paused ? play() : au.pause(); };
+$('again').onclick = () => { au.currentTime = 0; play(); };
+au.onplay = () => { if (!song) return; setPlaying(true); $('status').textContent = 'Läuft … wann war das?'; };
+au.onpause = () => { if (!song) return; setPlaying(false); };
+au.onended = () => { $('status').textContent = 'Hörprobe zu Ende. Jetzt einsortieren!'; };
+au.ontimeupdate = () => { $('prog').style.width = (au.duration ? au.currentTime / au.duration * 100 : 0) + '%'; };
+
+$('main').onclick = () => {
+  if (revealed || !song) return startScan();
+  const el = $('sol'); el.textContent = '';
+  const t = document.createElement('strong'); t.textContent = song.trackName;
+  const a = document.createElement('span'); a.textContent = song.artistName;
+  el.append(t, a); setRevealed(true);
+};
+$('skip').onclick = startScan;
+$('cancel').onclick = () => {
+  scanning = false;
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  vid.srcObject = null;
+  show('start');
+};
+
+// Test ohne Kamera: ?q=Last%20Christmas%20Wham
+const tq = new URLSearchParams(location.search).get('q');
+if (tq) handle(tq);
 }
 </script>
 </body>
